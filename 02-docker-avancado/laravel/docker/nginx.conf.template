@@ -1,0 +1,28 @@
+# Template processado pelo envsubst da imagem oficial do Nginx na subida do container.
+# PHP_FPM_HOST: "app" no Compose/Swarm, "127.0.0.1" no Kubernetes (containers no mesmo Pod).
+server {
+    listen 8080;
+    root /var/www/html/public;
+    index index.php;
+    client_max_body_size 20m;
+
+    location = /nginx-health { access_log off; return 200 "ok\n"; }
+
+    location /build/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location ~ \.php$ {
+        fastcgi_pass ${PHP_FPM_HOST}:9000;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/public$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location ~ /\.(?!well-known) { deny all; }
+}

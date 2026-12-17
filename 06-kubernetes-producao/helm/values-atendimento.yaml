@@ -1,0 +1,18 @@
+# api-atendimento-docimiciliar com o mesmo chart. Build das imagens (raiz do repositório):
+#   docker build -f 02-docker-avancado/laravel/Dockerfile --build-context docker=02-docker-avancado/laravel/docker \
+#     --target app -t atendimento-app:local apps/api-atendimento-docimiciliar
+#   (repita com --target web -t atendimento-web:local)
+#   kind load docker-image atendimento-app:local atendimento-web:local --name estudo
+image:
+  app: { repository: atendimento-app, tag: local }
+  web: { repository: atendimento-web, tag: local }
+env:
+  APP_NAME: API Atendimento Domiciliar
+  APP_URL: http://atendimento.localhost
+worker:
+  enabled: false
+route:
+  hostname: atendimento.localhost
+mariadb:
+  database: api_atendimento_domiciliar
+  username: laravel

@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+  namespace: estoque
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: estoque-worker }
+  template:
+    metadata:
+      labels: { app: estoque-worker }
+    spec:
+      terminationGracePeriodSeconds: 60     # dá tempo de terminar o job atual da fila
+      containers:
+        - name: worker
+          image: estoque-app:local
+          imagePullPolicy: IfNotPresent
+          args: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+          envFrom:
+            - configMapRef: { name: estoque-env }
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: segredos, mountPath: /run/secrets, readOnly: true }
+      volumes:
+        - name: segredos
+          secret: { secretName: estoque-secrets }

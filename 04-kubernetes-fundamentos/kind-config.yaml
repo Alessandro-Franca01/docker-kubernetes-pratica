@@ -1,0 +1,14 @@
+# Cluster de estudo: 1 control-plane + 2 workers, rodando como containers no seu Docker.
+#   kind create cluster --name estudo --config 04-kubernetes-fundamentos/kind-config.yaml
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    # Portas do seu PC -> NodePorts do cluster (usadas pelo Traefik no módulo 05)
+    extraPortMappings:
+      - { containerPort: 30080, hostPort: 80, protocol: TCP }
+      - { containerPort: 30443, hostPort: 443, protocol: TCP }
+  - role: worker
+  - role: worker
+    labels:
+      banco: "true"   # o StatefulSet do MariaDB prefere este nó

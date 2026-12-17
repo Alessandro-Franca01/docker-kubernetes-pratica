@@ -1,0 +1,55 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "laravel-app.fullname" . }}
+  labels: {{- include "laravel-app.labels" . | nindent 4 }}
+spec:
+  {{- if not .Values.autoscaling.enabled }}
+  replicas: {{ .Values.replicaCount }}
+  {{- end }}
+  selector:
+    matchLabels: {{- include "laravel-app.selector" . | nindent 6 }}
+      app.kubernetes.io/component: web
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: {{- include "laravel-app.selector" . | nindent 8 }}
+        app.kubernetes.io/component: web
+      annotations:
+        # muda a cada alteração de config/segredo e força um rollout
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+        checksum/secret: {{ include (print $.Template.BasePath "/secret.yaml") . | sha256sum }}
+    spec:
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets: {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: "{{ .Values.image.web.repository }}:{{ .Values.image.web.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - { name: PHP_FPM_HOST, value: "127.0.0.1" }
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /up, port: http }
+          livenessProbe:
+            httpGet: { path: /nginx-health, port: http }
+            periodSeconds: 20
+          resources: {{- toYaml .Values.resources.web | nindent 12 }}
+        - name: app
+          {{- include "laravel-app.phpContainer" . | nindent 10 }}
+          ports:
+            - { name: fpm, containerPort: 9000 }
+          readinessProbe:
+            tcpSocket: { port: fpm }
+          livenessProbe:
+            tcpSocket: { port: fpm }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources: {{- toYaml .Values.resources.app | nindent 12 }}
+      volumes:
+        {{- include "laravel-app.secretVolume" . | nindent 8 }}

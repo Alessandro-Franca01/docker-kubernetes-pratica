@@ -1,0 +1,111 @@
+# Projeto 2 · simples-estoque com Nginx + PHP-FPM + MariaDB + Redis
+#   cp .env.example .env   (e preencha o APP_KEY)
+#   docker compose up -d --build
+#   docker compose --profile ferramentas up -d     # sobe também o Adminer
+
+name: estoque
+
+x-laravel-env: &laravel-env
+  APP_NAME: ${APP_NAME}
+  APP_ENV: ${APP_ENV:-production}
+  APP_DEBUG: ${APP_DEBUG:-false}
+  APP_KEY: ${APP_KEY:?defina APP_KEY no .env}
+  APP_URL: ${APP_URL}
+  APP_LOCALE: pt_BR
+  APP_TIMEZONE: America/Sao_Paulo
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mariadb
+  DB_HOST: db
+  DB_PORT: 3306
+  DB_DATABASE: ${DB_DATABASE}
+  DB_USERNAME: ${DB_USERNAME}
+  DB_PASSWORD: ${DB_PASSWORD}
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  QUEUE_CONNECTION: redis
+  REDIS_HOST: redis
+  ADMIN_EMAIL: ${ADMIN_EMAIL}
+  ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+
+x-laravel-build: &laravel-build
+  context: ../../apps/simples-estoque
+  dockerfile: ../../02-docker-avancado/laravel/Dockerfile
+  additional_contexts:
+    docker: ./docker
+
+services:
+  web:
+    build: { <<: *laravel-build, target: web }
+    image: estoque-web:local
+    ports:
+      - "8010:8080"
+    depends_on:
+      app: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/nginx-health"]
+      interval: 10s
+    restart: unless-stopped
+
+  app:
+    build: { <<: *laravel-build, target: app }
+    image: estoque-app:local
+    environment: *laravel-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      # php-fpm está aceitando conexões na 9000?
+      test: ["CMD-SHELL", "nc -z 127.0.0.1 9000"]
+      interval: 10s
+      start_period: 20s
+    restart: unless-stopped
+
+  # Fila do Laravel: mesma imagem, outro comando
+  worker:
+    image: estoque-app:local
+    environment: *laravel-env
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    depends_on:
+      app: { condition: service_healthy }
+    restart: unless-stopped
+
+  # Roda uma vez e termina: o app só sobe depois que ele sai com código 0
+  migrate:
+    image: estoque-app:local
+    environment: *laravel-env
+    command: ["php", "artisan", "migrate", "--force", "--seed"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE}
+      MARIADB_USER: ${DB_USERNAME}
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+    restart: unless-stopped
+
+  adminer:
+    image: adminer
+    profiles: [ferramentas]
+    ports:
+      - "8081:8080"
+    depends_on: [db]
+
+volumes:
+  db-data:

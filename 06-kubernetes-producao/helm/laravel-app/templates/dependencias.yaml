@@ -1,0 +1,83 @@
+{{- $nome := include "laravel-app.fullname" . -}}
+{{- if .Values.mariadb.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $nome }}-mariadb
+  labels: {{- include "laravel-app.labels" . | nindent 4 }}
+spec:
+  clusterIP: None
+  selector: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: mariadb }
+  ports:
+    - { name: mysql, port: 3306 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $nome }}-mariadb
+  labels: {{- include "laravel-app.labels" . | nindent 4 }}
+spec:
+  serviceName: {{ $nome }}-mariadb
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: mariadb }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: mariadb }
+    spec:
+      containers:
+        - name: mariadb
+          image: {{ .Values.mariadb.image }}
+          env:
+            - { name: MARIADB_DATABASE, value: {{ .Values.mariadb.database | quote }} }
+            - { name: MARIADB_USER, value: {{ .Values.mariadb.username | quote }} }
+            - { name: MARIADB_PASSWORD_FILE, value: /run/secrets/DB_PASSWORD }
+            - { name: MARIADB_RANDOM_ROOT_PASSWORD, value: "yes" }
+          ports:
+            - { name: mysql, containerPort: 3306 }
+          readinessProbe:
+            exec: { command: ["healthcheck.sh", "--connect", "--innodb_initialized"] }
+          volumeMounts:
+            - { name: dados, mountPath: /var/lib/mysql }
+            - { name: segredos, mountPath: /run/secrets, readOnly: true }
+      volumes:
+        {{- include "laravel-app.secretVolume" . | nindent 8 }}
+  volumeClaimTemplates:
+    - metadata: { name: dados }
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources: { requests: { storage: {{ .Values.mariadb.storage }} } }
+{{- end }}
+{{- if .Values.redis.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $nome }}-redis
+  labels: {{- include "laravel-app.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: redis }
+  template:
+    metadata:
+      labels: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: redis }
+    spec:
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image }}
+          ports:
+            - { name: redis, containerPort: 6379 }
+          readinessProbe:
+            exec: { command: ["redis-cli", "ping"] }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $nome }}-redis
+  labels: {{- include "laravel-app.labels" . | nindent 4 }}
+spec:
+  selector: { app.kubernetes.io/instance: {{ .Release.Name }}, app.kubernetes.io/component: redis }
+  ports:
+    - { name: redis, port: 6379 }
+{{- end }}

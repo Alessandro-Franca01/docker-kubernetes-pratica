@@ -1,0 +1,22 @@
+# Versão enxuta do kube-prometheus-stack para um cluster kind de estudo
+alertmanager:
+  enabled: false
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+    # descobre ServiceMonitors/PodMonitors de qualquer namespace, não só os do Helm release
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+grafana:
+  defaultDashboardsTimezone: America/Sao_Paulo
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

@@ -1,0 +1,12 @@
+services:
+  fisio:
+    build:
+      context: ../../apps/Fisio-Gestor
+      dockerfile: ../../02-docker-avancado/projeto-fisio-gestor/Dockerfile
+      additional_contexts:
+        spa: .
+    image: fisio-gestor:local
+    ports:
+      - "8020:8080"
+    read_only: true
+    tmpfs: [/tmp]

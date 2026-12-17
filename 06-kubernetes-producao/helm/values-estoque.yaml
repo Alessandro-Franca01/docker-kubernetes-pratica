@@ -1,0 +1,21 @@
+# helm upgrade --install estoque 06-kubernetes-producao/helm/laravel-app -n estoque-helm --create-namespace \
+#   -f 06-kubernetes-producao/helm/values-estoque.yaml \
+#   --set secrets.values.APP_KEY="base64:$(openssl rand -base64 32)" \
+#   --set secrets.values.DB_PASSWORD="$(openssl rand -hex 16)" \
+#   --set secrets.values.ADMIN_PASSWORD=admin-estudo-123
+image:
+  app: { repository: estoque-app, tag: local }
+  web: { repository: estoque-web, tag: local }
+env:
+  APP_NAME: Estoque Simples
+  APP_URL: http://estoque-helm.localhost
+  ADMIN_EMAIL: admin@exemplo.com
+migrate:
+  args: ["php", "artisan", "migrate", "--force", "--seed"]
+route:
+  hostname: estoque-helm.localhost
+autoscaling:
+  enabled: true
+mariadb:
+  database: estoque
+  username: estoque

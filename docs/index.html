@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docker a Kubernetes</title>
+<meta name="claude:search" content="Roteiro de estudo prático de Docker, Docker Compose, Docker Swarm e Kubernetes em 9 módulos, com revisão teórica curta, comandos para copiar e checklist de progresso salvo no navegador. Página longa com ilustração de um porto de contêineres, cronograma em barras e uma seção por módulo. Também serve como guia de revisão, cola de comandos e plano de estudos DevOps.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f2ee,#121416);--panel:light-dark(#ffffff,#1b1e21);--ink:light-dark(#121212,#ecebe8);--mute:light-dark(#555049,#a9a49c);
+--line:light-dark(#dcd7cf,#2c3035);--sea:#0d4a57;--sea2:#0a3843;--red:#d9442a;--yel:#e8b21c;--code:light-dark(#1b1e21,#0c0d0f);--codeink:#e9e6df}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit;text-underline-offset:3px}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace}
+code{font-size:.9em;overflow-wrap:anywhere;background:light-dark(#ebe7df,#24282c);padding:1px 5px;border-radius:4px}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0 0 .4em;font-weight:700}
+h1{font-size:clamp(34px,5vw,52px)}
+h2{font-size:clamp(26px,3.4vw,38px)}
+h3{font-size:19px;margin-top:1.4em}
+p{margin:0 0 1em;max-width:70ch}
+
+/* hero */
+.hero{background:var(--sea);color:#f3f1ec}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero p{color:#d6e2e2;font-size:17px}
+.hero svg{width:100%;height:auto;display:block}
+.facts{display:flex;flex-wrap:wrap;gap:10px 28px;margin:22px 0 26px}
+.facts b{display:block;font-size:32px;line-height:1;color:#fff}
+.facts span{font-size:14px;color:#bcd0d0}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:6px;font-weight:600;text-decoration:none;border:2px solid #fff}
+.btn.solid{background:var(--red);border-color:var(--red);color:#fff}
+.btn.ghost{color:#fff}
+.btn:focus-visible,button:focus-visible,input:focus-visible+label{outline:3px solid var(--yel);outline-offset:2px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.hero svg{order:-1;max-height:300px}}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--sea2);color:#fff}
+nav .row{display:flex;gap:4px;align-items:center;max-width:1240px;margin:0 auto;padding:0 max(5vw,16px);overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 10px;font-size:14px;text-decoration:none;color:#cfe0e0;white-space:nowrap}
+nav a:hover{color:#fff}
+.prog{flex:none;margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;padding-left:12px}
+.bar{width:90px;height:8px;background:#ffffff33;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--yel);width:0}
+@media(max-width:900px){nav{position:static}}
+
+/* roadmap */
+.road{display:grid;gap:8px;margin-top:22px}
+.rrow{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:14px;align-items:center}
+.rrow a{font-weight:600;text-decoration:none}
+.rrow small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.track{position:relative;height:30px;background:light-dark(#e6e1d8,#23272b);border-radius:4px}
+.track i{position:absolute;top:0;bottom:0;border-radius:4px;background:var(--sea);color:#fff;font-size:13px;font-style:normal;display:flex;align-items:center;padding:0 8px;white-space:nowrap;overflow:hidden}
+.track i.sw{background:var(--red)}.track i.k8{background:#245f9e}
+.weeks{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:14px;font-size:13px;color:var(--mute)}
+.weeks div:last-child{display:flex;justify-content:space-between}
+@media(max-width:600px){.rrow,.weeks{grid-template-columns:minmax(0,1fr)}.weeks div:first-child{display:none}}
+
+/* modules */
+.mod{border-top:1px solid var(--line)}
+.mod .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px)}
+@media(max-width:960px){.mod .wrap{grid-template-columns:minmax(0,1fr)}}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:#fff;background:var(--sea);border-radius:4px;padding:2px 8px;margin-bottom:12px}
+.tag.sw{background:var(--red)}.tag.k8{background:#245f9e}.tag.op{background:#5b4a8a}
+ul.rev{padding-left:1.1em;margin:0 0 1em}
+ul.rev li{margin:.35em 0;max-width:68ch}
+.repo{display:inline-flex;align-items:center;min-height:44px;gap:8px;font-weight:600;color:var(--red);text-decoration:none}
+.repo:hover{text-decoration:underline}
+.chk{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:4px}
+.chk li{display:flex;gap:10px;align-items:flex-start}
+.chk input{appearance:none;flex:none;width:22px;height:22px;margin:11px 0 0;border:2px solid var(--mute);border-radius:4px;display:grid;place-content:center;cursor:pointer;background:var(--panel)}
+.chk input:checked{background:var(--sea);border-color:var(--sea)}
+.chk input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.chk label{padding:9px 0;cursor:pointer}
+.chk input:checked+label{color:var(--mute);text-decoration:line-through}
+.cmd{background:var(--code);color:var(--codeink);border-radius:8px;margin:0 0 14px;overflow:hidden}
+.cmd header{display:flex;justify-content:space-between;align-items:center;padding:4px 6px 4px 14px;font-size:13px;color:#9fb3b3;border-bottom:1px solid #ffffff14}
+.cmd button{font:600 13px "Schibsted Grotesk",sans-serif;min-height:36px;min-width:72px;padding:0 12px;border-radius:5px;border:1px solid #ffffff30;background:transparent;color:#fff;cursor:pointer}
+.cmd button:hover{background:#ffffff14}
+.cmd pre{margin:0;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55}
+.cmd .c{color:#8aa39f}
+
+/* compare */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:light-dark(#e9e4da,#23272b);font-weight:700}
+td:first-child{font-weight:600}
+.links{columns:2 280px;column-gap:40px;padding-left:1.1em}
+.links li{margin:.3em 0;break-inside:avoid}
+footer{background:var(--sea2);color:#cfe0e0;font-size:14px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="hero band">
+  <div class="wrap">
+    <div>
+      <h1>Do contêiner ao cluster, com os seus projetos</h1>
+      <p>Revisão rápida do que você já sabe de Docker, depois Swarm e Kubernetes na prática. As mesmas imagens do site-darcilene, Fisio-Gestor, simples-estoque e api-atendimento passam por Compose, Swarm e Kubernetes, para você comparar as ferramentas com o mesmo app.</p>
+      <div class="facts">
+        <div><b>9</b><span>módulos</span></div>
+        <div><b>10</b><span>semanas, 5 a 6 h cada</span></div>
+        <div><b>4</b><span>projetos seus</span></div>
+      </div>
+      <div class="btns">
+        <a class="btn solid" href="#m0">Começar pelo ambiente</a>
+        <a class="btn ghost" href="https://github.com/Alessandro-Franca01/docker-kubernetes-pratica">Repositório prático</a>
+      </div>
+    </div>
+    <svg viewBox="0 0 640 400" role="img" aria-label="Porto com contêineres: um contêiner sozinho (Docker), uma pilha (Compose), três pilhas sob guindastes (Swarm) e um navio com leme (Kubernetes)">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#155e6d"/><stop offset="1" stop-color="#0d4a57"/></linearGradient>
+        <linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b3a45"/><stop offset="1" stop-color="#072a33"/></linearGradient>
+        <g id="ct"><rect width="58" height="26" rx="1.5"/><rect width="58" height="26" rx="1.5" fill="#000" opacity=".0"/><path d="M8 4v18M16 4v18M24 4v18M32 4v18M40 4v18M48 4v18" stroke="#000" stroke-opacity=".18" stroke-width="2"/><rect y="20" width="58" height="6" fill="#000" opacity=".16"/></g>
+      </defs>
+      <rect width="640" height="400" fill="url(#sky)"/>
+      <circle cx="560" cy="70" r="30" fill="#f6d36b" opacity=".9"/>
+      <path d="M0 250 Q160 238 320 248 T640 244 V400 H0Z" fill="url(#sea)"/>
+      <rect x="0" y="268" width="430" height="16" fill="#3b3f43"/>
+      <rect x="0" y="284" width="430" height="10" fill="#2a2d30"/>
+      <!-- Docker: one container -->
+      <use href="#ct" x="22" y="242" fill="#d9442a"/>
+      <!-- Compose: stack -->
+      <use href="#ct" x="104" y="242" fill="#e8b21c"/><use href="#ct" x="104" y="216" fill="#d9442a"/><use href="#ct" x="104" y="190" fill="#f3f1ec"/>
+      <!-- Swarm: crane + three stacks -->
+      <g fill="#e8b21c"><rect x="214" y="70" width="8" height="198"/><rect x="214" y="70" width="170" height="8"/><path d="M222 78l20 0-20 30z" opacity=".7"/></g>
+      <line x1="330" y1="78" x2="330" y2="132" stroke="#f3f1ec" stroke-width="2"/>
+      <use href="#ct" x="301" y="132" fill="#245f9e"/>
+      <use href="#ct" x="186" y="242" fill="#245f9e"/><use href="#ct" x="186" y="216" fill="#d9442a"/>
+      <use href="#ct" x="250" y="242" fill="#f3f1ec"/><use href="#ct" x="250" y="216" fill="#245f9e"/><use href="#ct" x="250" y="190" fill="#e8b21c"/>
+      <use href="#ct" x="314" y="242" fill="#d9442a"/><use href="#ct" x="314" y="216" fill="#f3f1ec"/>
+      <!-- Kubernetes: ship with containers and helm -->
+      <path d="M408 262 H628 L606 304 H426Z" fill="#1d2226"/>
+      <path d="M408 262 H628 L624 270 H412Z" fill="#d9442a"/>
+      <g><use href="#ct" x="420" y="236" fill="#245f9e"/><use href="#ct" x="480" y="236" fill="#e8b21c"/><use href="#ct" x="540" y="236" fill="#f3f1ec"/>
+      <use href="#ct" x="450" y="210" fill="#d9442a"/><use href="#ct" x="510" y="210" fill="#245f9e"/></g>
+      <rect x="576" y="196" width="40" height="40" fill="#f3f1ec"/><rect x="582" y="203" width="28" height="9" fill="#155e6d"/>
+      <g transform="translate(596 170)" stroke="#f3f1ec" stroke-width="4" fill="none"><circle r="14"/><path d="M0-22V22M-22 0H22M-15.5-15.5L15.5 15.5M15.5-15.5L-15.5 15.5" stroke-width="3"/><circle r="4" fill="#f3f1ec"/></g>
+      <g fill="#f3f1ec" font-family="Schibsted Grotesk,system-ui,sans-serif" font-size="15" font-weight="700" text-anchor="middle">
+        <text x="51" y="330">Docker</text><text x="133" y="330">Compose</text><text x="279" y="330">Swarm</text><text x="518" y="330">Kubernetes</text>
+      </g>
+      <g fill="#bcd0d0" font-family="Schibsted Grotesk,system-ui,sans-serif" font-size="12" text-anchor="middle">
+        <text x="51" y="348">1 contêiner</text><text x="133" y="348">1 servidor</text><text x="279" y="348">poucos nós</text><text x="518" y="348">cluster e ecossistema</text>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<nav aria-label="Seções">
+  <div class="row" id="nav"></div>
+</nav>
+
+<section class="band" id="roteiro">
+  <div class="wrap">
+    <h2>Dez semanas, um app por vez</h2>
+    <p>Docker e Compose são revisão rápida. O grosso do tempo vai para Swarm, que você não vê faz tempo, e para Kubernetes. Cada módulo tem teoria curta aqui e prática na pasta correspondente do repositório.</p>
+    <div class="road" id="road"></div>
+  </div>
+</section>
+
+<main id="mods"></main>
+
+<section class="band mod" id="comparativo">
+  <div class="wrap" style="display:block">
+    <h2>O mesmo conceito nas três ferramentas</h2>
+    <p>Volte nesta tabela sempre que algo novo aparecer no Kubernetes: quase tudo tem um equivalente que você já conhece.</p>
+    <div class="scroll"><table class="stack" id="cmp"></table></div>
+  </div>
+</section>
+
+<section class="band mod" id="recursos">
+  <div class="wrap" style="display:block">
+    <h2>Fontes oficiais para consultar</h2>
+    <ul class="links" id="links"></ul>
+  </div>
+</section>
+
+<footer class="band">
+  <div class="wrap">O progresso dos checklists fica salvo só neste navegador. Prática completa em <a href="https://github.com/Alessandro-Franca01/docker-kubernetes-pratica">github.com/Alessandro-Franca01/docker-kubernetes-pratica</a>.</div>
+</footer>
+
+<script>
+{
+const REPO='https://github.com/Alessandro-Franca01/docker-kubernetes-pratica/tree/main/';
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+const M=[
+{id:'m0',n:'Ambiente',t:'',w:[0,.6],dir:'00-setup',h:'Ambiente pronto em meia hora',
+ p:'Tudo roda na sua máquina: Docker Desktop (com WSL2 no Windows) para containers e Swarm, e kind para ter um cluster Kubernetes de 3 nós dentro do próprio Docker.',
+ r:['Rode os exemplos de dentro do WSL (Ubuntu): volumes, permissões e scripts .sh se comportam como em produção.','kind cria nós Kubernetes como containers. Imagens locais entram no cluster com <code>kind load docker-image</code>, sem registry.','Seus projetos são clonados em <code>apps/</code>; os Dockerfiles do repositório usam essa pasta como contexto, sem mexer nos repositórios originais.'],
+ c:[['Windows (PowerShell admin)',`wsl --install
+winget install Docker.DockerDesktop
+winget install Kubernetes.kind Kubernetes.kubectl Helm.Helm Derailed.k9s`],
+    ['Linux / WSL',`git clone https://github.com/Alessandro-Franca01/docker-kubernetes-pratica.git
+cd docker-kubernetes-pratica
+./00-setup/instalar-ferramentas.sh   # kind, kubectl, helm, k9s em ~/.local/bin
+./scripts/clonar-apps.sh
+./00-setup/verificar.sh`]],
+ k:['Docker, kind, kubectl e Helm respondendo no verificar.sh','Projetos clonados em apps/']},
+
+{id:'m1',n:'Docker: revisão',t:'',w:[1,1],dir:'01-docker-fundamentos',h:'Imagem é receita em camadas, container é processo isolado',
+ p:'Revisão do essencial com foco no que mais pega em produção: ordem das camadas para o cache, sinais e PID 1, volumes e redes. Projeto: o site-darcilene vira uma imagem de 25 MB servida pelo Caddy.',
+ r:['Cada instrução do Dockerfile gera uma camada. Copie o que muda pouco (package.json, composer.lock) antes do código, para o cache das dependências sobreviver.','Use CMD em forma exec (<code>["node","server.js"]</code>). O processo vira PID 1 e precisa tratar SIGTERM, senão o <code>docker stop</code> espera 10 s e mata com SIGKILL. <code>--init</code> resolve quando o app não trata.','Volume nomeado guarda dado fora do ciclo de vida do container; bind mount é para desenvolvimento.','Só redes criadas por você têm DNS entre containers. A rede bridge padrão não resolve nomes.','Multi-stage: o estágio de build tem Node; a imagem final só tem Caddy e o <code>dist/</code>.'],
+ c:[['Camadas, cache e sinais',`cd 01-docker-fundamentos/01-camadas-e-cache/app
+docker build -f Dockerfile.ruim -t contador:ruim .
+docker build -t contador:bom .
+docker image ls contador          # compare os tamanhos
+docker history contador:bom
+docker run -d --name contador -p 3000:3000 contador:bom
+docker inspect --format '{{json .State.Health}}' contador
+time docker stop contador         # imediato: o app trata SIGTERM`],
+    ['Projeto: site-darcilene com Caddy',`docker compose -f 01-docker-fundamentos/projeto-site-darcilene/compose.yaml up -d --build
+curl -I localhost:8080/sobre       # URL limpa via try_files
+docker build -f 01-docker-fundamentos/projeto-site-darcilene/Dockerfile \\
+  --build-context config=01-docker-fundamentos/projeto-site-darcilene \\
+  -t site-darcilene:local apps/site-darcilene`]],
+ k:['Expliquei por que o Dockerfile.ruim é lento e grande','Reproduzi o docker stop de 10 s e corrigi com --init','Volume sobreviveu à remoção do container','site-darcilene rodando com Caddy na porta 8080']},
+
+{id:'m2',n:'Docker avançado e Compose',t:'',w:[2,1],dir:'02-docker-avancado',h:'Imagens de produção e uma stack Laravel completa',
+ p:'Um Dockerfile Laravel genérico com dois alvos (php-fpm e nginx) que será reaproveitado no Swarm e no Kubernetes. Projetos: Fisio-Gestor como SPA e simples-estoque com MariaDB, Redis, worker e migração.',
+ r:['Um Dockerfile, vários alvos: <code>--target app</code> (php-fpm) e <code>--target web</code> (nginx com o public/). A mesma base gera as duas imagens.','<code>Dockerfile.dockerignore</code> ao lado do Dockerfile vale mesmo quando o contexto é outra pasta.','<code>depends_on</code> com condição: <code>service_healthy</code> espera o healthcheck; <code>service_completed_successfully</code> espera um job terminar (a migração).','Segredo nunca em ARG ou ENV de build: fica gravado na camada. No Vite, qualquer variável de build vai parar no JS público.','Padrão <code>*_FILE</code>: o entrypoint lê <code>DB_PASSWORD_FILE</code> e exporta <code>DB_PASSWORD</code>. Funciona igual com Docker secrets e com Secrets do Kubernetes.','Imagem de produção: base com tag fixa, multi-stage, usuário sem root, healthcheck, read-only quando possível, varredura de CVE.'],
+ c:[['Projeto: simples-estoque',`cd 02-docker-avancado/laravel
+cp .env.example .env
+sed -i "s#^APP_KEY=#APP_KEY=base64:$(openssl rand -base64 32)#" .env
+docker compose up -d --build
+docker compose ps                 # migrate Exited (0), resto healthy
+docker compose --profile ferramentas up -d   # Adminer em :8081`],
+    ['Projeto: Fisio-Gestor e segurança',`docker compose -f 02-docker-avancado/projeto-fisio-gestor/compose.yaml up -d --build
+curl -I localhost:8020/pacientes/123   # fallback de SPA
+docker scout quickview estoque-app:local
+docker run --rm estoque-app:local id   # www-data, não root`],
+    ['Publicar no GHCR',`echo $GITHUB_TOKEN | docker login ghcr.io -u Alessandro-Franca01 --password-stdin
+docker tag fisio-gestor:local ghcr.io/alessandro-franca01/fisio-gestor:1.0.0
+docker push ghcr.io/alessandro-franca01/fisio-gestor:1.0.0`]],
+ k:['Estoque no ar em localhost:8010 com login funcionando','Entendi a ordem de subida: db → migrate → app → web','Fisio-Gestor servindo rotas profundas do React Router','Primeira imagem publicada no GHCR']},
+
+{id:'m3',n:'Docker Swarm',t:'sw',w:[3,2],dir:'03-docker-swarm',h:'Swarm é o Compose com memória de cluster',
+ p:'Um laboratório de 3 nós dentro do seu Docker, depois serviços, rolling update, Traefik e a stack do estoque com segredos, configs e migração como job.',
+ r:['Manager guarda o estado (Raft) e agenda; worker executa. Use número ímpar de managers: 3 tolera 1 falha, 5 tolera 2.','Serviço declara estado desejado; o Swarm cria tasks para alcançá-lo e recria as que morrem.','Routing mesh (<code>--publish</code>): qualquer nó responde na porta e encaminha via VIP. <code>mode: host</code> abre a porta só onde a task roda e preserva o IP do cliente.','<code>update_config</code> com <code>order: start-first</code> e <code>failure_action: rollback</code> dá deploy sem queda e volta sozinho se falhar.','Secrets ficam criptografados no Raft e aparecem em <code>/run/secrets</code>; são imutáveis, rotação é criar outro.','<code>deploy.mode: replicated-job</code> roda até concluir, bom para migração.','Volume é local ao nó: banco precisa de constraint (<code>node.labels.db == true</code>) ou storage compartilhado.','Portas entre nós: 2377/tcp, 7946/tcp+udp, 4789/udp.'],
+ c:[['Lab de 3 nós',`cd 03-docker-swarm/lab
+./criar-cluster.sh
+export DOCKER_HOST=tcp://localhost:2375
+docker node ls`],
+    ['Serviços na mão',`docker service create --name web --replicas 3 --publish 80:80 traefik/whoami
+docker service ps web
+docker service update --update-parallelism 1 --update-delay 5s --image traefik/whoami:v1.10 web
+docker service rollback web
+docker node update --availability drain worker2`],
+    ['Traefik e stack do estoque',`docker network create -d overlay --attachable proxy
+docker stack deploy -c 03-docker-swarm/02-traefik/stack.yml borda
+./03-docker-swarm/lab/enviar-imagem.sh estoque-app:local
+./03-docker-swarm/lab/enviar-imagem.sh estoque-web:local
+echo "base64:$(openssl rand -base64 32)" | docker secret create estoque_app_key -
+openssl rand -hex 16 | docker secret create estoque_db_password -
+printf 'admin-estudo-123' | docker secret create estoque_admin_password -
+docker stack deploy -c 03-docker-swarm/projeto-estoque/stack.yml estoque
+curl -I -H "Host: estoque.localhost" http://localhost/login`]],
+ k:['Cluster de 3 nós com docker node ls','Rolling update e rollback acompanhados no service ps','Drain de nó e réplicas migrando','Traefik roteando por domínio','Stack do estoque no ar com segredos e migração como job','Rollback automático com imagem quebrada']},
+
+{id:'m4',n:'Kubernetes: fundamentos',t:'k8',w:[5,1],dir:'04-kubernetes-fundamentos',h:'Você declara o estado, os controladores perseguem',
+ p:'Cluster kind de 3 nós e os objetos do dia a dia. Projeto: site-darcilene e Fisio-Gestor rodando no cluster.',
+ r:['Control plane: API server (porta de tudo), etcd (estado), scheduler (escolhe o nó), controller manager (laços de reconciliação). No nó: kubelet e kube-proxy.','Pod é a unidade: um ou mais containers com a mesma rede e volumes. Quase nunca crie Pod solto; use Deployment.','Deployment → ReplicaSet → Pods. Mudar o template gera um novo ReplicaSet e um rollout; <code>rollout undo</code> volta.','Service dá IP e DNS estáveis (<code>nome.namespace.svc</code>) e balanceia pelos labels.','readinessProbe controla quem recebe tráfego; livenessProbe reinicia o travado; startupProbe protege boot lento.','requests guiam o agendamento; limits de memória matam (OOMKilled) quem passa.','ConfigMap para config, Secret para sensível (base64 não é criptografia).'],
+ c:[['Cluster e imagens',`kind create cluster --name estudo --config 04-kubernetes-fundamentos/kind-config.yaml
+kind load docker-image contador:bom site-darcilene:local fisio-gestor:local --name estudo
+kubectl get nodes -o wide`],
+    ['contador: ciclo completo',`kubectl apply -f 04-kubernetes-fundamentos/01-contador/
+kubectl -n estudo get pods -o wide -w
+kubectl -n estudo port-forward svc/contador 3000:80
+kubectl -n estudo delete pod -l app=contador --wait=false   # self-healing
+kubectl -n estudo set env deploy/contador APP_VERSION=v2
+kubectl -n estudo rollout status deploy/contador
+kubectl -n estudo rollout undo deploy/contador`],
+    ['Depuração',`kubectl -n estudo describe pod -l app=contador
+kubectl -n estudo logs -l app=contador --prefix -f
+kubectl -n estudo exec -it deploy/contador -- sh
+kubectl -n estudo get events --sort-by=.lastTimestamp
+kubectl create deploy x --image=nginx --dry-run=client -o yaml`]],
+ k:['Cluster kind com 1 control-plane e 2 workers','Self-healing observado ao apagar pods','Rollout e rollout undo','Readiness quebrada de propósito e efeito entendido','Sites no cluster via port-forward']},
+
+{id:'m5',n:'Kubernetes intermediário',t:'k8',w:[6,2],dir:'05-kubernetes-intermediario',h:'Aplicação com estado: Gateway, StatefulSet, Job e HPA',
+ p:'Sai o port-forward, entra o Traefik implementando a Gateway API. Projeto: o simples-estoque completo, com as mesmas imagens do Compose e do Swarm.',
+ r:['O Ingress NGINX foi aposentado em março de 2026. O caminho recomendado é a Gateway API: GatewayClass (implementação), Gateway (porta de entrada) e HTTPRoute (regras por host e caminho).','HTTPRoute suporta divisão de tráfego por peso: canary 90/10 sem ferramenta extra.','StatefulSet dá nome estável (<code>mariadb-0</code>), ordem de subida e um PVC por réplica via <code>volumeClaimTemplates</code>. Service headless (<code>clusterIP: None</code>) aponta o DNS direto para o pod.','Job roda até concluir com retentativas (<code>backoffLimit</code>); initContainer pode esperar o banco.','Dois containers no mesmo Pod (nginx + php-fpm) falam por <code>127.0.0.1</code>.','<code>args</code> troca o CMD e mantém o ENTRYPOINT da imagem; <code>command</code> troca o ENTRYPOINT.','HPA precisa do metrics-server e de <code>resources.requests</code>. PDB impede que um <code>drain</code> derrube todas as réplicas.'],
+ c:[['Gateway API + Traefik',`kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
+helm repo add traefik https://traefik.github.io/charts && helm repo update
+helm upgrade --install traefik traefik/traefik -n traefik --create-namespace \\
+  -f 05-kubernetes-intermediario/traefik/values.yaml
+kubectl apply -f 05-kubernetes-intermediario/canary-contador-v2.yaml
+kubectl apply -f 05-kubernetes-intermediario/rotas-sites.yaml
+curl http://darcilene.localhost`],
+    ['metrics-server no kind',`kubectl apply -f https://github.com/kubernetes-sigs/metrics-server/releases/latest/download/components.yaml
+kubectl -n kube-system patch deploy metrics-server --type=json \\
+  -p='[{"op":"add","path":"/spec/template/spec/containers/0/args/-","value":"--kubelet-insecure-tls"}]'
+kubectl top nodes`],
+    ['Projeto: estoque no cluster',`kind load docker-image estoque-app:local estoque-web:local --name estudo
+kubectl apply -f 05-kubernetes-intermediario/estoque/00-namespace.yaml
+kubectl -n estoque create secret generic estoque-secrets \\
+  --from-literal=APP_KEY="base64:$(openssl rand -base64 32)" \\
+  --from-literal=DB_PASSWORD="$(openssl rand -hex 16)" \\
+  --from-literal=ADMIN_PASSWORD="admin-estudo-123"
+kubectl apply -f 05-kubernetes-intermediario/estoque/
+kubectl -n estoque wait --for=condition=complete job/migrate --timeout=5m
+curl -I http://estoque.localhost/login`]],
+ k:['Gateway programado e sites com domínio .localhost','Canary 90/10 medido com curl','Estoque completo no cluster','mariadb-0 apagado e voltou com os dados','HPA escalando sob carga','drain respeitando o PDB']},
+
+{id:'m6',n:'Kubernetes para produção',t:'k8',w:[8,1],dir:'06-kubernetes-producao',h:'Empacotar, fechar e enxergar o cluster',
+ p:'Um chart Helm que serve a todos os seus apps Laravel, Kustomize para ambientes, NetworkPolicy, RBAC, quotas, Pod Security e Prometheus com Grafana.',
+ r:['Helm é template + versionamento de releases (<code>history</code>, <code>rollback</code>). Hooks rodam Jobs em momentos do ciclo (migração em post-install e pre-upgrade).','Anotação <code>checksum/config</code> no Pod força rollout quando ConfigMap ou Secret mudam.','Kustomize não tem template: base + overlays com patches. Ótimo para o mesmo app em dev e prod.','Regra prática: Helm para pacote reutilizável, Kustomize para ambientes do mesmo app.','NetworkPolicy começa negando tudo e libera só o necessário (banco só aceita do app). Depende do CNI aplicar.','RBAC: Role define verbos em recursos; RoleBinding liga a um usuário ou ServiceAccount. Teste com <code>kubectl auth can-i</code>.','ResourceQuota limita o namespace; LimitRange dá padrões; Pod Security Admission bloqueia pod privilegiado.','Segredos em produção: Secret criado fora do chart, Sealed Secrets ou External Secrets.'],
+ c:[['Helm: chart laravel-app',`helm lint 06-kubernetes-producao/helm/laravel-app
+helm upgrade --install estoque 06-kubernetes-producao/helm/laravel-app -n estoque-helm --create-namespace \\
+  -f 06-kubernetes-producao/helm/values-estoque.yaml \\
+  --set secrets.values.APP_KEY="base64:$(openssl rand -base64 32)" \\
+  --set secrets.values.DB_PASSWORD="$(openssl rand -hex 16)"
+helm history estoque -n estoque-helm
+helm rollback estoque 1 -n estoque-helm`],
+    ['Kustomize e segurança',`kubectl kustomize 06-kubernetes-producao/kustomize/fisio-gestor/overlays/prod
+kubectl apply -k 06-kubernetes-producao/kustomize/fisio-gestor/overlays/dev
+kubectl apply -f 06-kubernetes-producao/seguranca/
+kubectl auth can-i get secrets -n estoque --as=system:serviceaccount:estoque:dev-leitura`],
+    ['Prometheus e Grafana',`helm repo add prometheus-community https://prometheus-community.github.io/helm-charts
+helm upgrade --install monitor prometheus-community/kube-prometheus-stack \\
+  -n monitoring --create-namespace -f 06-kubernetes-producao/observabilidade/values-kps.yaml
+kubectl -n monitoring port-forward svc/monitor-grafana 3000:80`]],
+ k:['Estoque instalado pelo chart e rollback feito','api-atendimento instalada com o mesmo chart','Overlays dev e prod do Fisio-Gestor aplicados','Banco bloqueado para pods fora do app','Painel do Grafana com CPU do namespace estoque']},
+
+{id:'m7',n:'CI/CD e GitOps',t:'op',w:[9,1],dir:'07-cicd-gitops',h:'O git manda, o cluster obedece',
+ p:'GitHub Actions constrói e publica a imagem no GHCR; o Argo CD observa este repositório e aplica as mudanças sozinho.',
+ r:['CI: build multi-arquitetura com cache do GitHub, tags por commit (sha) e latest, varredura de CVE.','Fixe actions pelo SHA do commit: em março de 2026 as tags do trivy-action foram sequestradas num ataque de supply chain.','GitOps: o estado desejado vive no git. O Argo CD compara com o cluster e sincroniza; <code>selfHeal</code> desfaz mudanças manuais, <code>prune</code> apaga o que saiu do git.','Promoção de versão vira commit: trocar <code>newTag</code> no overlay de prod.','Segredo não vai para o git: crie no cluster ou use Sealed/External Secrets.'],
+ c:[['Argo CD',`kubectl create namespace argocd
+kubectl apply -n argocd --server-side -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d; echo
+kubectl -n argocd port-forward svc/argocd-server 8443:443
+kubectl apply -f 07-cicd-gitops/argocd/app-fisio-gestor.yaml`]],
+ k:['Workflow publicando imagem no GHCR a cada push','Argo CD sincronizando o overlay de prod','Scale manual desfeito pelo selfHeal','Actions fixadas por SHA']},
+
+{id:'m8',n:'Projeto final',t:'op',w:[10,.9],dir:'08-projeto-final',h:'api-atendimento do zero à produção',
+ p:'Sem roteiro: imagem, Compose, Swarm, chart Helm, Argo CD e observabilidade para a api-atendimento-docimiciliar. O checklist completo está no README do módulo.',
+ r:['Reaproveite o Dockerfile Laravel do módulo 02 e o chart do módulo 06 (<code>values-atendimento.yaml</code>).','Escreva um RUNBOOK.md curto: ver logs, rollback, restaurar banco.','Extras: backup com CronJob para o seu MinIO, TLS com cert-manager, Cloudflare Tunnel apontando para um Service, repetir tudo num k3s de verdade.'],
+ c:[['Build da API com o Dockerfile genérico',`docker build -f 02-docker-avancado/laravel/Dockerfile \\
+  --build-context docker=02-docker-avancado/laravel/docker \\
+  --target app -t atendimento-app:local apps/api-atendimento-docimiciliar
+docker build -f 02-docker-avancado/laravel/Dockerfile \\
+  --build-context docker=02-docker-avancado/laravel/docker \\
+  --target web -t atendimento-web:local apps/api-atendimento-docimiciliar`]],
+ k:['Imagem no GHCR via CI','Stack no Swarm com rollback automático','Deploy pelo chart com HTTPRoute, HPA e NetworkPolicy','Entregue pelo Argo CD','RUNBOOK.md escrito']}
+];
+
+const CMP=[['Unidade que roda','container','task','Pod'],['Réplicas','--scale','deploy.replicas','spec.replicas / HPA'],['Descoberta interna','DNS da rede','DNS + VIP','Service + DNS'],['Entrada HTTP','ports','routing mesh / Traefik','Gateway API (HTTPRoute)'],['Configuração','environment','configs','ConfigMap'],['Segredo','secrets (arquivo)','secrets (Raft)','Secret'],['Dado persistente','volume','volume local ao nó','PVC + StorageClass'],['Tarefa única','run --rm','replicated-job','Job / CronJob'],['Saúde','healthcheck','healthcheck','readiness / liveness'],['Atualização','recria','update_config + rollback','RollingUpdate + undo'],['Onde roda','um host','placement.constraints','affinity / taints'],['Pacote','include / extends','stack file','Helm / Kustomize'],['Para quando','dev e 1 servidor','poucos nós, equipe pequena','escala e ecossistema']];
+
+const LINKS=[['Docker: referência do Dockerfile','https://docs.docker.com/reference/dockerfile/'],['Docker: boas práticas de build','https://docs.docker.com/build/building/best-practices/'],['Compose: especificação','https://docs.docker.com/reference/compose-file/'],['Swarm: guia de serviços','https://docs.docker.com/engine/swarm/'],['Swarm: deploy de stacks','https://docs.docker.com/engine/swarm/stack-deploy/'],['kind: início rápido','https://kind.sigs.k8s.io/docs/user/quick-start/'],['Kubernetes: conceitos','https://kubernetes.io/docs/concepts/'],['kubectl: referência rápida','https://kubernetes.io/docs/reference/kubectl/quick-reference/'],['Gateway API','https://gateway-api.sigs.k8s.io/'],['Aposentadoria do Ingress NGINX','https://kubernetes.io/blog/2025/11/11/ingress-nginx-retirement/'],['Traefik: provider Gateway API','https://doc.traefik.io/traefik/reference/install-configuration/providers/kubernetes/kubernetes-gateway/'],['Helm: guia de templates','https://helm.sh/docs/chart_template_guide/'],['Kustomize','https://kubectl.docs.kubernetes.io/references/kustomize/'],['Argo CD: primeiros passos','https://argo-cd.readthedocs.io/en/stable/getting_started/'],['GitHub Actions: publicar imagens','https://docs.github.com/actions/publishing-packages/publishing-docker-images'],['Ataque às tags do trivy-action (2026)','https://www.aquasec.com/blog/trivy-supply-chain-attack-what-you-need-to-know/']];
+
+const store={get(){try{return JSON.parse(localStorage.getItem('dk-progresso')||'{}')}catch(e){return {}}},set(v){try{localStorage.setItem('dk-progresso',JSON.stringify(v))}catch(e){}}};
+let done=store.get();
+
+const total=M.reduce((a,m)=>a+m.k.length,0);
+document.getElementById('nav').innerHTML=M.map(m=>`<a href="#${m.id}">${esc(m.n)}</a>`).join('')+'<a href="#comparativo">Comparativo</a><div class="prog"><span id="pct">0%</span><div class="bar"><i id="pbar"></i></div></div>';
+
+document.getElementById('road').innerHTML='<div class="weeks"><div></div><div><span>sem. 0</span><span>sem. 5</span><span>sem. 10</span></div></div>'+M.map(m=>{
+ const l=m.w[0]/11*100,w=m.w[1]/11*100;
+ return `<div class="rrow"><a href="#${m.id}">${esc(m.n)}<small>${esc(m.dir)}</small></a><div class="track"><i class="${m.t}" style="left:${l}%;width:${w}%">${m.w[1]>=1?'sem. '+m.w[0]+(m.w[1]>1?'–'+(m.w[0]+m.w[1]-1):''):''}</i></div></div>`}).join('');
+
+const hl=s=>esc(s).replace(/(^|\s)(#[^\n]*)/g,'$1<span class="c">$2</span>');
+const label={'':'Docker','sw':'Swarm','k8':'Kubernetes','op':'Entrega'};
+document.getElementById('mods').innerHTML=M.map((m,i)=>`
+<section class="band mod" id="${m.id}"><div class="wrap">
+ <div>
+  <span class="tag ${m.t}">Módulo ${i} · ${label[m.t]}</span>
+  <h2>${esc(m.h)}</h2>
+  <p>${esc(m.p)}</p>
+  <h3>Revisão</h3>
+  <ul class="rev">${m.r.map(x=>`<li>${x}</li>`).join('')}</ul>
+  <a class="repo" href="${REPO}${m.dir}">Prática no repositório: ${esc(m.dir)} →</a>
+  <h3>Consegui</h3>
+  <ul class="chk">${m.k.map((x,j)=>{const id=m.id+'-'+j;return `<li><input type="checkbox" id="${id}" ${done[id]?'checked':''}><label for="${id}">${esc(x)}</label></li>`}).join('')}</ul>
+ </div>
+ <div>${m.c.map((c,j)=>`<div class="cmd"><header><span>${esc(c[0])}</span><button type="button" data-c="${i}-${j}">Copiar</button></header><pre><code style="background:none;padding:0">${hl(c[1])}</code></pre></div>`).join('')}</div>
+</div></section>`).join('');
+
+document.getElementById('cmp').innerHTML='<thead><tr><th>Conceito</th><th>Compose</th><th>Swarm</th><th>Kubernetes</th></tr></thead><tbody>'+CMP.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
+document.getElementById('links').innerHTML=LINKS.map(l=>`<li><a href="${l[1]}">${esc(l[0])}</a></li>`).join('');
+
+function prog(){const n=Object.values(done).filter(Boolean).length;const p=Math.round(n/total*100);document.getElementById('pct').textContent=p+'%';document.getElementById('pbar').style.width=p+'%'}
+prog();
+document.getElementById('mods').addEventListener('change',e=>{if(e.target.type==='checkbox'){done[e.target.id]=e.target.checked;store.set(done);prog()}});
+document.getElementById('mods').addEventListener('click',async e=>{
+ const b=e.target.closest('button[data-c]');if(!b)return;
+ const [i,j]=b.dataset.c.split('-').map(Number);
+ try{await navigator.clipboard.writeText(M[i].c[j][1]);b.textContent='Copiado'}catch(err){b.textContent='Selecione e copie'}
+ setTimeout(()=>b.textContent='Copiar',1600);
+});
+}
+</script>
+</body>
+</html>

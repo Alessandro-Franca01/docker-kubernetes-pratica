@@ -1,0 +1,42 @@
+# Domínios para os sites do módulo 04 (*.localhost resolve para 127.0.0.1 na maioria dos sistemas)
+#   http://darcilene.localhost   http://fisio.localhost
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: site-darcilene
+  namespace: sites
+spec:
+  parentRefs:
+    - { name: traefik-gateway, namespace: traefik }
+  hostnames: ["darcilene.localhost"]
+  rules:
+    - backendRefs:
+        - { name: site-darcilene, port: 80 }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: fisio-gestor
+  namespace: sites
+spec:
+  parentRefs:
+    - { name: traefik-gateway, namespace: traefik }
+  hostnames: ["fisio.localhost"]
+  rules:
+    - backendRefs:
+        - { name: fisio-gestor, port: 80 }
+---
+# Canary simples: 90% v1 / 10% v2 do contador, mesmo domínio
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: contador
+  namespace: estudo
+spec:
+  parentRefs:
+    - { name: traefik-gateway, namespace: traefik }
+  hostnames: ["contador.localhost"]
+  rules:
+    - backendRefs:
+        - { name: contador, port: 80, weight: 90 }
+        - { name: contador-v2, port: 80, weight: 10 }

@@ -1,0 +1,28 @@
+# Mesmo chart do módulo 06, agora entregue pelo Argo CD.
+# Pré-requisito: Secret "estoque-secrets" criado no namespace estoque-gitops (segredo não vai para o git).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: estoque
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Alessandro-Franca01/docker-kubernetes-pratica.git
+    targetRevision: main
+    path: 06-kubernetes-producao/helm/laravel-app
+    helm:
+      valueFiles:
+        - ../values-estoque.yaml
+      valuesObject:
+        secrets:
+          create: false
+          existingSecret: estoque-secrets
+        route:
+          hostname: estoque-gitops.localhost
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: estoque-gitops
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=true]

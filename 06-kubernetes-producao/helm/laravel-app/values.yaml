@@ -1,0 +1,62 @@
+# Valores padrão. Cada app tem seu arquivo (values-estoque.yaml, values-atendimento.yaml).
+
+image:
+  app: { repository: estoque-app, tag: local }
+  web: { repository: estoque-web, tag: local }
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+replicaCount: 2
+
+# Variáveis não sensíveis (viram ConfigMap)
+env:
+  APP_ENV: production
+  APP_DEBUG: "false"
+  LOG_CHANNEL: stderr
+  APP_LOCALE: pt_BR
+  APP_TIMEZONE: America/Sao_Paulo
+
+# Segredos: montados em /run/secrets/<CHAVE> e expostos via <CHAVE>_FILE (entrypoint da imagem)
+secrets:
+  create: true            # false = usar existingSecret criado fora do chart (recomendado em produção)
+  existingSecret: ""
+  values: {}              # ex.: { APP_KEY: "base64:...", DB_PASSWORD: "..." }
+
+resources:
+  app: { requests: { cpu: 100m, memory: 128Mi }, limits: { memory: 256Mi } }
+  web: { requests: { cpu: 20m, memory: 32Mi }, limits: { memory: 64Mi } }
+
+worker:
+  enabled: true
+  replicas: 1
+  args: ["php", "artisan", "queue:work", "--tries=3", "--max-time=3600"]
+
+migrate:
+  enabled: true
+  args: ["php", "artisan", "migrate", "--force"]
+
+route:
+  enabled: true
+  hostname: app.localhost
+  gateway: { name: traefik-gateway, namespace: traefik }
+
+autoscaling:
+  enabled: false
+  minReplicas: 2
+  maxReplicas: 6
+  cpu: 70
+
+pdb:
+  enabled: true
+  minAvailable: 1
+
+# Dependências simples para estudo (em produção prefira banco gerenciado ou um operator)
+mariadb:
+  enabled: true
+  image: mariadb:11
+  database: app
+  username: app
+  storage: 1Gi
+redis:
+  enabled: true
+  image: redis:8-alpine

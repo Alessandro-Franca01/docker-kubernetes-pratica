@@ -1,0 +1,47 @@
+# Traefik como implementação do Gateway API (o Ingress NGINX foi aposentado em março de 2026).
+#   kubectl apply --server-side -f https://github.com/kubernetes-sigs/gateway-api/releases/download/v1.7.0/standard-install.yaml
+#   helm repo add traefik https://traefik.github.io/charts
+#   helm upgrade --install traefik traefik/traefik -n traefik --create-namespace -f 05-kubernetes-intermediario/traefik/values.yaml
+providers:
+  kubernetesGateway:
+    enabled: true
+  kubernetesIngress:
+    enabled: false        # aqui só Gateway API, para não misturar
+  kubernetesCRD:
+    enabled: true
+
+gateway:
+  enabled: true           # cria a GatewayClass "traefik" e o Gateway "traefik-gateway"
+  listeners:
+    web:
+      port: 8000
+      protocol: HTTP
+      namespacePolicy:
+        from: All         # HTTPRoutes de qualquer namespace podem usar este Gateway
+
+# No kind, as portas 80/443 do PC vão para os NodePorts 30080/30443 (ver kind-config.yaml)
+service:
+  spec:
+    type: NodePort
+ports:
+  web:
+    nodePort: 30080
+  websecure:
+    nodePort: 30443
+
+nodeSelector:
+  kubernetes.io/hostname: estudo-control-plane   # o mapeamento de portas está neste nó
+tolerations:
+  - key: node-role.kubernetes.io/control-plane
+    operator: Exists
+    effect: NoSchedule
+
+ingressRoute:
+  dashboard:
+    enabled: true         # painel: kubectl -n traefik port-forward deploy/traefik 8080:8080
+
+ingressClass:
+  enabled: false
+
+accessLog:
+  enabled: true

@@ -1,0 +1,15 @@
+# kubectl apply -k 06-kubernetes-producao/kustomize/fisio-gestor/overlays/dev
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fisio-dev
+resources:
+  - ../../base
+  - namespace.yaml
+replicas:
+  - { name: fisio-gestor, count: 1 }
+patches:
+  - target: { kind: HTTPRoute, name: fisio-gestor }
+    patch: |-
+      - op: replace
+        path: /spec/hostnames/0
+        value: fisio-dev.localhost

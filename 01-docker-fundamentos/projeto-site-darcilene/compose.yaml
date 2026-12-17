@@ -1,0 +1,12 @@
+# docker compose -f 01-docker-fundamentos/projeto-site-darcilene/compose.yaml up --build
+services:
+  site:
+    build:
+      context: ../../apps/site-darcilene
+      dockerfile: ../../01-docker-fundamentos/projeto-site-darcilene/Dockerfile
+      additional_contexts:
+        config: .
+    image: site-darcilene:local
+    ports:
+      - "8080:8080"
+    restart: unless-stopped

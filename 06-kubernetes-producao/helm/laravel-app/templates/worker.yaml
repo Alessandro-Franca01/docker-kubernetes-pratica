@@ -1,0 +1,27 @@
+{{- if .Values.worker.enabled }}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "laravel-app.fullname" . }}-worker
+  labels: {{- include "laravel-app.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.worker.replicas }}
+  selector:
+    matchLabels: {{- include "laravel-app.selector" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels: {{- include "laravel-app.selector" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+      annotations:
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      terminationGracePeriodSeconds: 60
+      containers:
+        - name: worker
+          {{- include "laravel-app.phpContainer" . | nindent 10 }}
+          args: {{- toYaml .Values.worker.args | nindent 12 }}
+          resources: {{- toYaml .Values.resources.app | nindent 12 }}
+      volumes:
+        {{- include "laravel-app.secretVolume" . | nindent 8 }}
+{{- end }}

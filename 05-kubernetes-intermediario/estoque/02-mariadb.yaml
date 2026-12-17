@@ -1,0 +1,69 @@
+# Banco com StatefulSet: identidade estável (mariadb-0) e um PVC próprio por réplica.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mariadb
+  namespace: estoque
+spec:
+  clusterIP: None          # headless: DNS aponta direto para o pod (mariadb-0.mariadb)
+  selector: { app: mariadb }
+  ports:
+    - { name: mysql, port: 3306 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mariadb
+  namespace: estoque
+spec:
+  serviceName: mariadb
+  replicas: 1
+  selector:
+    matchLabels: { app: mariadb }
+  template:
+    metadata:
+      labels: { app: mariadb }
+    spec:
+      affinity:
+        nodeAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              preference:
+                matchExpressions:
+                  - { key: banco, operator: In, values: ["true"] }
+      containers:
+        - name: mariadb
+          image: mariadb:11
+          env:
+            - { name: MARIADB_DATABASE, value: estoque }
+            - { name: MARIADB_USER, value: estoque }
+            - { name: MARIADB_PASSWORD_FILE, value: /run/secrets/DB_PASSWORD }
+            - { name: MARIADB_RANDOM_ROOT_PASSWORD, value: "yes" }
+          ports:
+            - { name: mysql, containerPort: 3306 }
+          readinessProbe:
+            exec: { command: ["healthcheck.sh", "--connect", "--innodb_initialized"] }
+            periodSeconds: 5
+          livenessProbe:
+            exec: { command: ["healthcheck.sh", "--connect"] }
+            initialDelaySeconds: 30
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: dados, mountPath: /var/lib/mysql }
+            - { name: segredos, mountPath: /run/secrets, readOnly: true }
+      volumes:
+        - name: segredos
+          secret:
+            secretName: estoque-secrets
+            items:
+              - { key: DB_PASSWORD, path: DB_PASSWORD }
+  volumeClaimTemplates:
+    - metadata:
+        name: dados
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests: { storage: 1Gi }

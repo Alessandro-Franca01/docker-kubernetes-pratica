@@ -1,0 +1,47 @@
+# Projeto 5b · Fisio-Gestor no Kubernetes (imagem do módulo 02)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fisio-gestor
+  labels: { app: fisio-gestor }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: fisio-gestor }
+  template:
+    metadata:
+      labels: { app: fisio-gestor }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: nginx
+          image: fisio-gestor:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 64Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+          livenessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 20
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }   # nginx precisa escrever cache/pid em /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: fisio-gestor
+spec:
+  selector: { app: fisio-gestor }
+  ports:
+    - { name: http, port: 80, targetPort: http }

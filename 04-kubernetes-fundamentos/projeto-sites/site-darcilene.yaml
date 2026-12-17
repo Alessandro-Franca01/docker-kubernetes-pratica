@@ -1,0 +1,39 @@
+# Projeto 5a · site-darcilene no Kubernetes (imagem do módulo 01)
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: site-darcilene
+  namespace: sites
+  labels: { app: site-darcilene }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: site-darcilene }
+  template:
+    metadata:
+      labels: { app: site-darcilene }
+    spec:
+      containers:
+        - name: caddy
+          image: site-darcilene:local
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8080 }
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 96Mi }
+          readinessProbe:
+            httpGet: { path: /, port: http }
+          livenessProbe:
+            httpGet: { path: /, port: http }
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: site-darcilene
+  namespace: sites
+spec:
+  selector: { app: site-darcilene }
+  ports:
+    - { name: http, port: 80, targetPort: http }

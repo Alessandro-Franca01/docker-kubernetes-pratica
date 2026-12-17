@@ -1,0 +1,22 @@
+# Argo CD observa ESTE repositório e mantém o cluster igual ao overlay de prod.
+# Troque repoURL se o repositório for privado (cadastre as credenciais no Argo CD antes).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fisio-gestor
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Alessandro-Franca01/docker-kubernetes-pratica.git
+    targetRevision: main
+    path: 06-kubernetes-producao/kustomize/fisio-gestor/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fisio-prod
+  syncPolicy:
+    automated:
+      prune: true       # apaga do cluster o que sumiu do git
+      selfHeal: true    # desfaz mudanças feitas na mão com kubectl
+    syncOptions:
+      - CreateNamespace=true

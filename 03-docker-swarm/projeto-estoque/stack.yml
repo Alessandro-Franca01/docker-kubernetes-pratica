@@ -1,0 +1,119 @@
+# Projeto 4 · simples-estoque no Swarm (mesmas imagens do módulo 02)
+# Pré-requisitos: lab no ar, stack "borda" (Traefik) rodando, imagens no registry e segredos criados.
+# Veja o README desta pasta para a sequência completa.
+
+x-laravel-env: &laravel-env
+  APP_NAME: Estoque Simples
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: http://estoque.localhost
+  APP_KEY_FILE: /run/secrets/estoque_app_key
+  APP_LOCALE: pt_BR
+  APP_TIMEZONE: America/Sao_Paulo
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mariadb
+  DB_HOST: db
+  DB_DATABASE: estoque
+  DB_USERNAME: estoque
+  DB_PASSWORD_FILE: /run/secrets/estoque_db_password
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  QUEUE_CONNECTION: redis
+  REDIS_HOST: redis
+  ADMIN_EMAIL: admin@exemplo.com
+  ADMIN_PASSWORD_FILE: /run/secrets/estoque_admin_password
+
+x-laravel-secrets: &laravel-secrets
+  - estoque_app_key
+  - estoque_db_password
+  - estoque_admin_password
+
+services:
+  web:
+    image: registry:5000/estoque-web:local
+    environment:
+      PHP_FPM_HOST: app
+    networks: [proxy, interno]
+    deploy:
+      replicas: 2
+      update_config: { parallelism: 1, delay: 5s, order: start-first, failure_action: rollback }
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.estoque.rule=Host(`estoque.localhost`)
+        - traefik.http.routers.estoque.entrypoints=web
+        - traefik.http.services.estoque.loadbalancer.server.port=8080
+        - traefik.http.services.estoque.loadbalancer.healthcheck.path=/nginx-health
+
+  app:
+    image: registry:5000/estoque-app:local
+    environment: *laravel-env
+    secrets: *laravel-secrets
+    configs:
+      - source: estoque_php_ini
+        target: /usr/local/etc/php/conf.d/zz-estoque.ini
+    networks: [interno]
+    deploy:
+      replicas: 2
+      update_config: { parallelism: 1, delay: 5s, order: start-first, failure_action: rollback }
+      resources:
+        limits: { cpus: "0.50", memory: 256M }
+
+  worker:
+    image: registry:5000/estoque-app:local
+    command: ["php", "artisan", "queue:work", "--tries=3"]
+    environment: *laravel-env
+    secrets: *laravel-secrets
+    networks: [interno]
+    healthcheck:
+      disable: true   # worker não escuta porta; não herda healthcheck da imagem
+
+  # Swarm job: roda até concluir e não reinicia depois de sucesso
+  migrate:
+    image: registry:5000/estoque-app:local
+    command: ["php", "artisan", "migrate", "--force", "--seed"]
+    environment: *laravel-env
+    secrets: *laravel-secrets
+    networks: [interno]
+    deploy:
+      mode: replicated-job
+      restart_policy: { condition: on-failure, delay: 5s, max_attempts: 20 }   # o banco pode demorar a subir
+
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: estoque
+      MARIADB_USER: estoque
+      MARIADB_PASSWORD_FILE: /run/secrets/estoque_db_password
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    secrets: [estoque_db_password]
+    volumes:
+      - db-data:/var/lib/mysql
+    networks: [interno]
+    deploy:
+      placement:
+        constraints: [node.labels.db == true]   # volume é local do nó: o banco fica preso a ele
+
+  redis:
+    image: redis:8-alpine
+    networks: [interno]
+
+networks:
+  proxy:
+    external: true
+  interno:
+    driver: overlay
+
+volumes:
+  db-data:
+
+configs:
+  estoque_php_ini:
+    file: ./php.ini
+
+secrets:
+  estoque_app_key:
+    external: true
+  estoque_db_password:
+    external: true
+  estoque_admin_password:
+    external: true

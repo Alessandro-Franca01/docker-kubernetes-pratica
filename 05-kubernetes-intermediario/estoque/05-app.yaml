@@ -1,0 +1,81 @@
+# Pod com dois containers: nginx (web) + php-fpm (app) conversando por 127.0.0.1:9000.
+# Mesmas imagens do Compose e do Swarm; só muda PHP_FPM_HOST.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: estoque
+  labels: { app: estoque }
+spec:
+  replicas: 2
+  selector:
+    matchLabels: { app: estoque }
+  strategy:
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels: { app: estoque }
+    spec:
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: web
+          image: estoque-web:local
+          imagePullPolicy: IfNotPresent
+          env:
+            - { name: PHP_FPM_HOST, value: "127.0.0.1" }
+          ports:
+            - { name: http, containerPort: 8080 }
+          readinessProbe:
+            httpGet: { path: /up, port: http }      # rota de saúde do Laravel (passa pelo PHP e pelo boot do app)
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /nginx-health, port: http }
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 20m, memory: 32Mi }
+            limits: { memory: 64Mi }
+        - name: app
+          image: estoque-app:local
+          imagePullPolicy: IfNotPresent
+          envFrom:
+            - configMapRef: { name: estoque-env }
+          ports:
+            - { name: fpm, containerPort: 9000 }
+          readinessProbe:
+            tcpSocket: { port: fpm }
+          livenessProbe:
+            tcpSocket: { port: fpm }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { memory: 256Mi }
+          volumeMounts:
+            - { name: segredos, mountPath: /run/secrets, readOnly: true }
+      volumes:
+        - name: segredos
+          secret: { secretName: estoque-secrets }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: estoque
+  namespace: estoque
+spec:
+  selector: { app: estoque }
+  ports:
+    - { name: http, port: 80, targetPort: http }
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: estoque
+  namespace: estoque
+spec:
+  parentRefs:
+    - { name: traefik-gateway, namespace: traefik }
+  hostnames: ["estoque.localhost"]
+  rules:
+    - backendRefs:
+        - { name: estoque, port: 80 }

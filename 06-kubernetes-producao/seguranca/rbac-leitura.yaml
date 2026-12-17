@@ -1,0 +1,32 @@
+# Uma identidade "dev" que só lê o namespace estoque (pods, logs, deployments), sem ver Secrets.
+#   kubectl auth can-i get pods -n estoque --as=system:serviceaccount:estoque:dev-leitura      -> yes
+#   kubectl auth can-i get secrets -n estoque --as=system:serviceaccount:estoque:dev-leitura   -> no
+#   kubectl auth can-i delete pods -n estoque --as=system:serviceaccount:estoque:dev-leitura   -> no
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: dev-leitura
+  namespace: estoque
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: leitura
+  namespace: estoque
+rules:
+  - apiGroups: [""]
+    resources: [pods, pods/log, services, configmaps, events]
+    verbs: [get, list, watch]
+  - apiGroups: [apps, batch]
+    resources: [deployments, statefulsets, replicasets, jobs]
+    verbs: [get, list, watch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: dev-leitura
+  namespace: estoque
+subjects:
+  - { kind: ServiceAccount, name: dev-leitura, namespace: estoque }
+roleRef:
+  { apiGroup: rbac.authorization.k8s.io, kind: Role, name: leitura }

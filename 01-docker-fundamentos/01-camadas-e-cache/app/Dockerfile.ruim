@@ -1,0 +1,6 @@
+# Versão "ruim" de propósito: compare tempo de build e tamanho com o Dockerfile bom.
+FROM node:22
+COPY . /app
+WORKDIR /app
+RUN npm install
+CMD npm start

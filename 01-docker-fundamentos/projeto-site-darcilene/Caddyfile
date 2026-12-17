@@ -1,0 +1,17 @@
+# Mesmo comportamento do vercel.json do site: URLs limpas e cache longo em /assets
+:8080 {
+	root * /srv
+	encode zstd gzip
+	try_files {path} {path}.html {path}/index.html
+	file_server
+
+	header /assets/* Cache-Control "public, max-age=31536000, immutable"
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		-Server
+	}
+	handle_errors {
+		respond "{err.status_code} {err.status_text}"
+	}
+}

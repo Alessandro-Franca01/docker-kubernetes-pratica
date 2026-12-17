@@ -1,0 +1,32 @@
+# Variáveis não sensíveis. As sensíveis vêm do Secret "estoque-secrets", montado como arquivos
+# em /run/secrets (o mesmo padrão *_FILE do Swarm, tratado pelo entrypoint da imagem).
+# Crie o Secret com:
+#   kubectl -n estoque create secret generic estoque-secrets \
+#     --from-literal=APP_KEY="base64:$(openssl rand -base64 32)" \
+#     --from-literal=DB_PASSWORD="$(openssl rand -hex 16)" \
+#     --from-literal=ADMIN_PASSWORD="admin-estudo-123"
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: estoque-env
+  namespace: estoque
+data:
+  APP_NAME: Estoque Simples
+  APP_ENV: production
+  APP_DEBUG: "false"
+  APP_URL: http://estoque.localhost
+  APP_LOCALE: pt_BR
+  APP_TIMEZONE: America/Sao_Paulo
+  LOG_CHANNEL: stderr
+  DB_CONNECTION: mariadb
+  DB_HOST: mariadb
+  DB_DATABASE: estoque
+  DB_USERNAME: estoque
+  CACHE_STORE: redis
+  SESSION_DRIVER: redis
+  QUEUE_CONNECTION: redis
+  REDIS_HOST: redis
+  ADMIN_EMAIL: admin@exemplo.com
+  APP_KEY_FILE: /run/secrets/APP_KEY
+  DB_PASSWORD_FILE: /run/secrets/DB_PASSWORD
+  ADMIN_PASSWORD_FILE: /run/secrets/ADMIN_PASSWORD

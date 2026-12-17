@@ -1,0 +1,20 @@
+# Strategic merge patch: só o que muda em produção
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fisio-gestor
+spec:
+  template:
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels: { app: fisio-gestor }
+      containers:
+        - name: nginx
+          imagePullPolicy: Always
+          resources:
+            requests: { cpu: 50m, memory: 64Mi }
+            limits: { memory: 128Mi }

@@ -1,0 +1,9 @@
+{{ .Release.Name }} instalado no namespace {{ .Release.Namespace }}.
+
+{{- if .Values.route.enabled }}
+Acesse: http://{{ .Values.route.hostname }}
+{{- end }}
+
+Acompanhe:
+  kubectl -n {{ .Release.Namespace }} get pods -l app.kubernetes.io/instance={{ .Release.Name }} -w
+  kubectl -n {{ .Release.Namespace }} logs job/{{ include "laravel-app.fullname" . }}-migrate

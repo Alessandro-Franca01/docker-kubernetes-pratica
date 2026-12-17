@@ -1,0 +1,38 @@
+# Laboratório Swarm com 3 "máquinas" no seu PC: cada nó é um container docker:dind.
+#   ./criar-cluster.sh            sobe os nós, cria o swarm e o registry
+#   export DOCKER_HOST=tcp://localhost:2375   # seu docker passa a falar com o manager
+#   ./destruir-cluster.sh         apaga tudo
+name: swarm-lab
+
+x-node: &node
+  image: docker:29-dind
+  privileged: true
+  environment:
+    DOCKER_TLS_CERTDIR: ""        # só no laboratório: API sem TLS na 2375
+  command: ["--insecure-registry=registry:5000"]
+  networks: [lab]
+
+services:
+  manager1:
+    <<: *node
+    hostname: manager1
+    ports:
+      - "2375:2375"     # API Docker do manager (DOCKER_HOST)
+      - "80:80"         # entrada HTTP do cluster (routing mesh / Traefik)
+      - "8088:8080"     # painel do Traefik (http://localhost:8088)
+  worker1:
+    <<: *node
+    hostname: worker1
+  worker2:
+    <<: *node
+    hostname: worker2
+
+  # Registry local: os nós puxam daqui as imagens que você builda no PC
+  registry:
+    image: registry:3
+    ports:
+      - "5000:5000"
+    networks: [lab]
+
+networks:
+  lab:

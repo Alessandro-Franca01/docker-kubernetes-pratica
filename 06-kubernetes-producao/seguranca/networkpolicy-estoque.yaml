@@ -1,0 +1,64 @@
+# Aplica-se ao namespace "estoque" do módulo 05.
+# Atenção: o CNI padrão do kind (kindnet) aplica NetworkPolicy desde a v0.24; em outros clusters confirme o suporte do CNI.
+
+# 1) Bloqueia todo tráfego de entrada por padrão
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nega-tudo
+  namespace: estoque
+spec:
+  podSelector: {}
+  policyTypes: [Ingress]
+---
+# 2) O banco só aceita conexões dos pods do Laravel (app, worker e o Job de migração)
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: mariadb-so-do-app
+  namespace: estoque
+spec:
+  podSelector:
+    matchLabels: { app: mariadb }
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app, operator: In, values: [estoque, estoque-worker] }
+        - podSelector:
+            matchLabels: { batch.kubernetes.io/job-name: migrate }
+      ports:
+        - { port: 3306 }
+---
+# 3) Redis idem
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: redis-so-do-app
+  namespace: estoque
+spec:
+  podSelector:
+    matchLabels: { app: redis }
+  ingress:
+    - from:
+        - podSelector:
+            matchExpressions:
+              - { key: app, operator: In, values: [estoque, estoque-worker] }
+      ports:
+        - { port: 6379 }
+---
+# 4) O app só recebe tráfego do Traefik
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: app-so-do-traefik
+  namespace: estoque
+spec:
+  podSelector:
+    matchLabels: { app: estoque }
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels: { kubernetes.io/metadata.name: traefik }
+      ports:
+        - { port: 8080 }

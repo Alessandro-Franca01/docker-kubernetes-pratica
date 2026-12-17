@@ -1,0 +1,15 @@
+# kubectl apply -k 06-kubernetes-producao/kustomize/fisio-gestor/overlays/prod
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: fisio-prod
+resources:
+  - ../../base
+  - namespace.yaml
+replicas:
+  - { name: fisio-gestor, count: 3 }
+images:
+  - name: fisio-gestor
+    newName: ghcr.io/alessandro-franca01/fisio-gestor
+    newTag: "1.0.0"
+patches:
+  - path: recursos-prod.yaml

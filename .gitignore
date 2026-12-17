@@ -1,0 +1,5 @@
+# Seus projetos são clonados aqui pelo scripts/clonar-apps.* (não versionar)
+apps/
+.env
+*.local.yaml
+kubeconfig*
