@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Docker a Kubernetes</title>
-<meta name="claude:search" content="Roteiro de estudo prático de Docker, Docker Compose, Docker Swarm e Kubernetes em 9 módulos, com revisão teórica curta, comandos para copiar e checklist de progresso salvo no navegador. Página longa com ilustração de um porto de contêineres, cronograma em barras e uma seção por módulo. Também serve como guia de revisão, cola de comandos e plano de estudos DevOps.">
+<meta name="claude:search" content="Roteiro de estudo prático de Docker, Docker Compose, Docker Swarm e Kubernetes em 9 módulos, com revisão teórica curta, comandos para copiar e checklist de progresso salvo no navegador. Inclui requisitos de CPU, memória e disco por módulo e configuração para Windows, macOS e Linux. Página longa com ilustração de um porto de contêineres, cronograma em barras e uma seção por módulo. Também serve como guia de revisão, cola de comandos e plano de estudos DevOps.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -87,6 +87,24 @@ ul.rev li{margin:.35em 0;max-width:68ch}
 .cmd pre{margin:0;padding:12px 14px;overflow-x:auto;font-size:13.5px;line-height:1.55}
 .cmd .c{color:#8aa39f}
 
+
+/* recursos */
+.res .wrap{display:block}
+.req{display:flex;flex-wrap:wrap;gap:12px 40px;margin:6px 0 22px}
+.req b{display:block;font-size:30px;line-height:1.05}
+.req span{font-size:14px;color:var(--mute)}
+.ram{display:grid;gap:8px;margin:8px 0 10px}
+.ram .rrow{grid-template-columns:minmax(0,15em) minmax(0,1fr)}
+.ram small{display:block;color:var(--mute);font-size:13px;font-weight:400}
+.ram .track i{background:#245f9e}
+.ram .track i.hi{background:var(--red)}
+.note{font-size:14px;color:var(--mute);margin-top:4px}
+.os{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:22px}
+.os>div{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px}
+.os h3{margin-top:0}
+.os ul{padding-left:1.1em;margin:0 0 12px}.os li{margin:.3em 0}
+@media(max-width:1000px){.os{grid-template-columns:minmax(0,1fr)}}
+
 /* compare */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-size:15px;background:var(--panel)}
@@ -114,7 +132,7 @@ footer{background:var(--sea2);color:#cfe0e0;font-size:14px}
         <div><b>4</b><span>projetos seus</span></div>
       </div>
       <div class="btns">
-        <a class="btn solid" href="#m0">Começar pelo ambiente</a>
+        <a class="btn solid" href="#recursos-maquina">Começar pela máquina</a>
         <a class="btn ghost" href="https://github.com/Alessandro-Franca01/docker-kubernetes-pratica">Repositório prático</a>
       </div>
     </div>
@@ -166,6 +184,52 @@ footer{background:var(--sea2);color:#cfe0e0;font-size:14px}
     <h2>Dez semanas, um app por vez</h2>
     <p>Docker e Compose são revisão rápida. O grosso do tempo vai para Swarm, que você não vê faz tempo, e para Kubernetes. Cada módulo tem teoria curta aqui e prática na pasta correspondente do repositório.</p>
     <div class="road" id="road"></div>
+  </div>
+</section>
+
+
+<section class="band mod res" id="recursos-maquina">
+  <div class="wrap">
+    <h2>Antes de começar: quanto a máquina aguenta</h2>
+    <p>Docker sozinho é leve. O que pesa são os laboratórios com vários nós (Swarm em dind e kind) e a observabilidade. Rode um laboratório por vez e apague o anterior antes do próximo.</p>
+    <div class="req">
+      <div><b>16 GB · 4 núcleos</b><span>recomendado, com 40 GB livres em SSD</span></div>
+      <div><b>8 GB · 2 núcleos</b><span>mínimo: kind com 1 nó, sem Grafana junto, 25 GB livres</span></div>
+    </div>
+    <h3>Memória que cada módulo pede ao Docker</h3>
+    <div class="ram" id="ram"></div>
+    <p class="note">Valores aproximados, medidos pelo pico de cada laboratório. A barra vai até 10 GB.</p>
+    <div class="os">
+      <div>
+        <h3>Windows</h3>
+        <ul>
+          <li>O Docker roda na VM do WSL2. Quem limita CPU e memória é o <code>.wslconfig</code>, não o Docker Desktop.</li>
+          <li>Guarde os projetos dentro do Ubuntu (<code>~/estudo</code>), nunca em <code>/mnt/c</code>.</li>
+          <li>Porta 80 ocupada: <code>netstat -ano | findstr :80</code> (IIS costuma ser o culpado).</li>
+        </ul>
+        <div class="cmd"><header><span>%UserProfile%\.wslconfig</span><button type="button" data-x="0">Copiar</button></header><pre><code style="background:none;padding:0"></code></pre></div>
+      </div>
+      <div>
+        <h3>macOS</h3>
+        <ul>
+          <li>Docker Desktop → Settings → Resources: 4 CPUs, 8 GB, swap 2 GB, disco 64 GB. Ligue VirtioFS.</li>
+          <li>Apple Silicon usa imagens <code>arm64</code>: todas as daqui têm.</li>
+          <li>A porta 5000 é do Receptor AirPlay: desligue ou mude o registry do lab do Swarm para <code>5001:5000</code>.</li>
+        </ul>
+        <div class="cmd"><header><span>Alternativa leve: Colima</span><button type="button" data-x="1">Copiar</button></header><pre><code style="background:none;padding:0"></code></pre></div>
+      </div>
+      <div>
+        <h3>Linux</h3>
+        <ul>
+          <li>Docker Engine nativo usa a máquina toda, sem VM para configurar.</li>
+          <li>Precisa de cgroup v2 (Ubuntu 22.04+, Debian 12+): <code>stat -fc %T /sys/fs/cgroup</code> deve dizer <code>cgroup2fs</code>.</li>
+          <li>Aumente o inotify, senão o kind de 3 nós falha com "too many open files".</li>
+        </ul>
+        <div class="cmd"><header><span>Ajustes do host</span><button type="button" data-x="2">Copiar</button></header><pre><code style="background:none;padding:0"></code></pre></div>
+      </div>
+    </div>
+    <h3>Conferindo e limpando</h3>
+    <div class="cmd"><header><span>Qualquer sistema</span><button type="button" data-x="3">Copiar</button></header><pre><code style="background:none;padding:0"></code></pre></div>
   </div>
 </section>
 
@@ -363,7 +427,7 @@ const store={get(){try{return JSON.parse(localStorage.getItem('dk-progresso')||'
 let done=store.get();
 
 const total=M.reduce((a,m)=>a+m.k.length,0);
-document.getElementById('nav').innerHTML=M.map(m=>`<a href="#${m.id}">${esc(m.n)}</a>`).join('')+'<a href="#comparativo">Comparativo</a><div class="prog"><span id="pct">0%</span><div class="bar"><i id="pbar"></i></div></div>';
+document.getElementById('nav').innerHTML='<a href="#recursos-maquina">Recursos da máquina</a>'+M.map(m=>`<a href="#${m.id}">${esc(m.n)}</a>`).join('')+'<a href="#comparativo">Comparativo</a><div class="prog"><span id="pct">0%</span><div class="bar"><i id="pbar"></i></div></div>';
 
 document.getElementById('road').innerHTML='<div class="weeks"><div></div><div><span>sem. 0</span><span>sem. 5</span><span>sem. 10</span></div></div>'+M.map(m=>{
  const l=m.w[0]/11*100,w=m.w[1]/11*100;
@@ -385,6 +449,26 @@ document.getElementById('mods').innerHTML=M.map((m,i)=>`
  </div>
  <div>${m.c.map((c,j)=>`<div class="cmd"><header><span>${esc(c[0])}</span><button type="button" data-c="${i}-${j}">Copiar</button></header><pre><code style="background:none;padding:0">${hl(c[1])}</code></pre></div>`).join('')}</div>
 </div></section>`).join('');
+
+
+const RAM=[['01 · Docker','containers avulsos',1],['02 · Compose','estoque com MariaDB e Redis',2],['03 · Swarm','3 nós dind, Traefik, estoque',4],['04 · K8s fundamentos','kind com 3 nós',4],['05 · K8s intermediário','Traefik, metrics-server, estoque',5],['06 · Produção','Prometheus e Grafana',8],['07 · GitOps','Argo CD no mesmo cluster',9]];
+document.getElementById('ram').innerHTML=RAM.map(r=>`<div class="rrow"><div><b>${esc(r[0])}</b><small>${esc(r[1])}</small></div><div class="track"><i class="${r[2]>6?'hi':''}" style="left:0;width:${r[2]*10}%">${r[2]} GB</i></div></div>`).join('');
+const OSC=[`# Máquina com 16 GB: memory=8GB. Com 8 GB: memory=5GB e processors=2.
+[wsl2]
+memory=8GB
+processors=4
+swap=4GB
+# depois: wsl --shutdown  e reabra o Docker Desktop`,`brew install colima docker kind kubectl helm
+colima start --cpu 4 --memory 8 --disk 60`,`sudo usermod -aG docker $USER   # docker sem sudo (saia e entre de novo)
+echo 'fs.inotify.max_user_watches=524288' | sudo tee /etc/sysctl.d/99-kind.conf
+echo 'fs.inotify.max_user_instances=512'  | sudo tee -a /etc/sysctl.d/99-kind.conf
+sudo sysctl --system`,`docker info --format 'CPUs: {{.NCPU}}  Memória: {{.MemTotal}}'
+docker stats --no-stream            # consumo agora
+docker system df                    # espaço em disco
+docker system prune                 # limpa o que está parado
+./03-docker-swarm/lab/destruir-cluster.sh   # antes de ir para o Kubernetes
+kind delete cluster --name estudo           # antes de voltar ao Swarm`];
+document.querySelectorAll('#recursos-maquina button[data-x]').forEach(b=>{const t=OSC[+b.dataset.x];b.closest('.cmd').querySelector('code').innerHTML=hl(t);b.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t);b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1600)})});
 
 document.getElementById('cmp').innerHTML='<thead><tr><th>Conceito</th><th>Compose</th><th>Swarm</th><th>Kubernetes</th></tr></thead><tbody>'+CMP.map(r=>'<tr>'+r.map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('')+'</tbody>';
 document.getElementById('links').innerHTML=LINKS.map(l=>`<li><a href="${l[1]}">${esc(l[0])}</a></li>`).join('');
